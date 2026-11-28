@@ -242,18 +242,23 @@
       }
     } else {
       const past = d.months.slice(0, idx).reverse();
-      if (!past.length) {
+      const current = d.months[idx];
+      // Year totals = past months + this month (never future months)
+      const counted = past.concat(current ? [current] : []);
+      if (!counted.length) {
         html = '<div class="card"><p class="msg">Nothing in the archive yet.</p></div>';
       } else {
         const max = Math.max(1, ...past.map(m => m.total));
         const years = {};
-        past.forEach(m => { (years[m.year] = years[m.year] || []).push(m); });
+        counted.forEach(m => { (years[m.year] = years[m.year] || []).push(m); });
         Object.keys(years).sort().reverse().forEach(y => {
           const gigs = years[y].reduce((s, m) => s + m.total, 0);
           const all = years[y].reduce((s, m) => s + m.total + (m.wage || 0), 0);
+          const hasCurrent = current && current.year === y;
           html += '<div class="year">' + y + '</div>';
-          html += '<div class="card year-card">' + pair(gigs, all) + '</div>';
-          html += years[y].map(m => archiveCard(m, max)).join('');
+          html += '<div class="card year-card">' + pair(gigs, all) +
+            (hasCurrent ? '<p class="meta">Includes ' + esc(current.label.split(' ')[0]) + ' so far</p>' : '') + '</div>';
+          html += years[y].filter(m => m !== current).map(m => archiveCard(m, max)).join('');
         });
       }
     }
