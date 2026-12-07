@@ -106,6 +106,7 @@
   .pair .k { font-size: 14px; font-weight: 600; color: var(--muted); }
   .pair .tot { color: var(--pink); }
   .year-card { padding: 18px 24px; }
+  .bookings { font-size: 14px; font-weight: 600; color: var(--muted); margin: 10px 0 0; }
   .gig-row { margin-top: 18px; padding-top: 16px; border-top: 2px solid rgba(28,27,64,.12); align-items: center; }
   .gig-row .k { font-size: 16px; font-weight: 700; }
   .year-card .pair { margin-top: 0; }
@@ -196,10 +197,17 @@
     '</div>';
   }
 
+  function bookingsLine(n) {
+    if (!n) return '';
+    const value = n * ((state.data && state.data.bookingValue) || 50);
+    return '<p class="bookings">' + (n === 1 ? '1 booking taken' : n + ' bookings taken') + ', ' + money(value) + '</p>';
+  }
+
   function archiveCard(m, max) {
     return '<div class="card">' +
       '<p class="month-name">' + esc(m.label) + '</p>' +
       pair(m.total, m.total + (m.wage || 0)) +
+      bookingsLine(m.bookings) +
       bar(m, max) +
       '<p class="meta">' + gigWord(m.count) + '</p>' +
       toggleBtn(m) +
@@ -254,9 +262,10 @@
         Object.keys(years).sort().reverse().forEach(y => {
           const gigs = years[y].reduce((s, m) => s + m.total, 0);
           const all = years[y].reduce((s, m) => s + m.total + (m.wage || 0), 0);
+          const booked = years[y].reduce((s, m) => s + (m.bookings || 0), 0);
           const hasCurrent = current && current.year === y;
           html += '<div class="year">' + y + '</div>';
-          html += '<div class="card year-card">' + pair(gigs, all) +
+          html += '<div class="card year-card">' + pair(gigs, all) + bookingsLine(booked) +
             (hasCurrent ? '<p class="meta">Includes ' + esc(current.label.split(' ')[0]) + ' so far</p>' : '') + '</div>';
           html += years[y].filter(m => m !== current).map(m => archiveCard(m, max)).join('');
         });
