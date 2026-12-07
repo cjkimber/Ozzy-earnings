@@ -209,8 +209,7 @@
 
   function bookingsLine(n) {
     if (!n) return '';
-    const value = n * ((state.data && state.data.bookingValue) || 50);
-    return '<p class="bookings">' + (n === 1 ? '1 booking taken' : n + ' bookings taken') + ', ' + money(value) + '</p>';
+    return '<p class="bookings">' + (n === 1 ? '1 booking taken' : n + ' bookings taken') + '</p>';
   }
 
   function archiveCard(m, max) {
