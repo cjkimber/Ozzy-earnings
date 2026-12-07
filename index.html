@@ -137,6 +137,12 @@
 <script>
   // ====== SETTINGS ======
   const API_URL = 'https://script.google.com/macros/s/AKfycbwxKZmTckGE6cByyuA3xLDsDaaVa0HA_k8OZiut-FgSQn-JwioOjS0EwQ2WshdwyLUaJQ/exec'; // the Apps Script link ending in /exec
+  // Bookings taken, from the Starling statement (Stripe + ImageQuix deposits).
+  // Added on top of any "Bookings N" written in the calendar.
+  const MANUAL_BOOKINGS = {
+    '2026-01': 7, '2026-02': 3, '2026-03': 6, '2026-04': 3, '2026-05': 4, '2026-06': 1,
+    '2026-07': 5, '2026-08': 3, '2026-09': 11, '2026-10': 6, '2026-11': 2
+  };
   // ======================
 
   const DATA_STORE = 'ow_data';
@@ -197,6 +203,10 @@
     '</div>';
   }
 
+  function bookedIn(m) {
+    return (m.bookings || 0) + (MANUAL_BOOKINGS[m.key] || 0);
+  }
+
   function bookingsLine(n) {
     if (!n) return '';
     const value = n * ((state.data && state.data.bookingValue) || 50);
@@ -207,7 +217,7 @@
     return '<div class="card">' +
       '<p class="month-name">' + esc(m.label) + '</p>' +
       pair(m.total, m.total + (m.wage || 0)) +
-      bookingsLine(m.bookings) +
+      bookingsLine(bookedIn(m)) +
       bar(m, max) +
       '<p class="meta">' + gigWord(m.count) + '</p>' +
       toggleBtn(m) +
@@ -262,7 +272,7 @@
         Object.keys(years).sort().reverse().forEach(y => {
           const gigs = years[y].reduce((s, m) => s + m.total, 0);
           const all = years[y].reduce((s, m) => s + m.total + (m.wage || 0), 0);
-          const booked = years[y].reduce((s, m) => s + (m.bookings || 0), 0);
+          const booked = years[y].reduce((s, m) => s + bookedIn(m), 0);
           const hasCurrent = current && current.year === y;
           html += '<div class="year">' + y + '</div>';
           html += '<div class="card year-card">' + pair(gigs, all) + bookingsLine(booked) +
